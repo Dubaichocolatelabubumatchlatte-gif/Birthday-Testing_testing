@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grand Prix Portal: Arvid Edition</title>
+    <style>
+        /* ==========================================================================
+           FONTS & BASE STYLING RESET
+           ========================================================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Inter:wght@300;400;600&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-deep-dark: #020621;
+            --vcarb-visa-blue: #1434cb;
+            --vcarb-white: #ffffff;
+            --cashapp-green: #00d632;
+            --rb-red: #ff1801;
+            --text-muted: #8fa0dd;
+            
+            /* Funky Node Palette overrides */
+            --kart-neon: #ff0077;
+            --junior-neon: #00f0ff;
+            --f4-neon: #ffb700;
+            --f3-neon: #9d00ff;
+            --f1-neon: #00d632;
+        }
+
+        body {
+            background-color: #040924;
+            color: white;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           PAGE 1 STYLING (FUNKY AUTHENTICATION CONTROL)
+           ========================================================================== */
+        #authentication-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #020621 0%, #071768 100%);
+        }
+
+        .portal-container {
+            display: flex;
+            width: 100%;
+            max-width: 1050px;
+            height: 600px;
+            background-color: #050a21;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(20, 52, 203, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .portal-left {
+            width: 50%;
+            background: linear-gradient(45deg, #1434cb, #ff0077);
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portal-left-bg-media {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.2;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .watermark-bg {
+            position: absolute;
+            bottom: -50px;
+            left: -10px;
+            font-size: 200px;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.08);
+            user-select: none;
+            pointer-events: none;
+            line-height: 1;
+            z-index: 2;
+        }
+
+        .main-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 44px;
+            font-weight: 900;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-bottom: 25px;
+            letter-spacing: 0.5px;
+            z-index: 3;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        .driver-stats {
+            font-size: 14px;
+            color: #ffcc00;
+            font-weight: bold;
+            margin-bottom: 12px;
+            letter-spacing: 0.5px;
+            z-index: 3;
+        }
+
+        .driver-multiplier {
+            font-size: 18px;
+            font-weight: 800;
+            color: #00d632;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            z-index: 3;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .portal-right {
+            width: 50%;
+            background-color: #050c2e;
+            padding: 60px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .license-box {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid var(--cashapp-green);
+            border-radius: 6px;
+            padding: 20px 24px;
+            margin-bottom: 30px;
+        }
+
+        .license-box h3 {
+            color: var(--cashapp-green);
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .license-box p {
+            font-size: 13px;
+            color: #b3b9c9;
+            line-height: 1.4;
+        }
+
+        .license-box .exception-note {
+            color: #00f0ff;
+            font-weight: 600;
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .prompt-text {
+            font-size: 14px;
+            color: #70788a;
+            margin-bottom: 18px;
+        }
+
+        .paddock-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .driver-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s, box-shadow 0.2s;
+            border: none;
+            text-align: left;
+            width: 100%;
+        }
+
+        .driver-card:hover {
+            background-color: #f0f3f9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 240, 255, 0.4);
+        }
+
+        .driver-card.arvid-btn {
+            background: linear-gradient(135deg, #ffffff 60%, #e6f7ff 100%);
+            border: 2px solid var(--vcarb-visa-blue);
+        }
+
+        .driver-card.arvid-btn:hover {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            box-shadow: 0 5px 20px rgba(20, 52, 203, 0.5);
+        }
+
+        .driver-card span {
+            font-size: 11px;
+            color: #8a92a3;
+            text-transform: uppercase;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .driver-card h4 {
+            font-size: 18px;
+            color: #0f1423;
+            font-weight: 700;
+        }
+
+        .audio-wave-container {
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .wave-bar {
+            width: 6px;
+            height: 25px;
+            background-color: var(--cashapp-green);
+            display: inline-block;
+            margin: 0 2px;
+            border-radius: 3px;
+        }
+
+        /* ==========================================================================
+           PAGE 2: COMPLETE EXTENDED ROADMAP TIMELINE (FUNKY GRADIENTS)
+           ========================================================================== */
+        #roadmap-page {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, #050c2e 0%, #020614 100%);
+            padding: 80px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #roadmap-page h1 {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            text-align: center;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #ff0077, var(--vcarb-visa-blue), var(--cashapp-green), #00f0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .roadmap-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin: 50px 0;
+        }
+
+        .roadmap-svg-wrapper {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .roadmap-track-base {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.04);
+            stroke-width: 40px;
+            stroke-linecap: round;
+        }
+
+        .roadmap-track-line {
+            fill: none;
+            stroke: var(--vcarb-visa-blue);
+            stroke-width: 6px;
+            stroke-linecap: round;
+            stroke-dasharray: 12 6;
+            filter: drop-shadow(0 0 8px var(--vcarb-visa-blue));
+        }
+
+        .roadmap-node {
+            position: relative;
+            width: 100%;
+            display: flex;
+            margin-bottom: 100px;
+            z-index: 2;
+        }
+
+        .roadmap-node:last-child {
+            margin-bottom: 0;
+        }
+
+        .roadmap-node.left-align { justify-content: flex-start; }
+        .roadmap-node.right-align { justify-content: flex-end; }
+
+        .roadmap-card {
+            width: 42%;
+            background: rgba(13, 22, 69, 0.7);
+            backdrop-filter: blur(15px);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* Distinct Custom Theme Tiers per Milestone Node Card */
+        .node-karting { border: 2px solid var(--kart-neon); }
+        .node-karting .roadmap-year { color: var(--kart-neon); }
+        .node-karting:hover { box-shadow: 0 10px 25px rgba(255, 0, 119, 0.4); transform: translateY(-5px); }
+
+        .node-junior { border: 2px solid var(--junior-neon); }
+        .node-junior .roadmap-year { color: var(--junior-neon); }
+        .node-junior:hover { box-shadow: 0 10px 25px rgba(0, 240, 255, 0.4); transform: translateY(-5px); }
+
+        .node-redbull { border: 2px solid var(--vcarb-visa-blue); }
+        .node-redbull .roadmap-year { color: #4361ee; }
+        .node-redbull:hover { box-shadow: 0 10px 25px rgba(20, 52, 203, 0.4); transform: translateY(-5px); }
+
+        .node-f4 { border: 2px solid var(--f4-neon); }
+        .node-f4 .roadmap-year { color: var(--f4-neon); }
+        .node-f4:hover { box-shadow: 0 10px 25px rgba(255, 183, 0, 0.4); transform: translateY(-5px); }
+
+        .node-f3 { border: 2px solid var(--f3-neon); }
+        .node-f3 .roadmap-year { color: var(--f3-neon); }
+        .node-f3:hover { box-shadow: 0 10px 25px rgba(157, 0, 255, 0.4); transform: translateY(-5px); }
+
+        .node-f1 { border: 2px solid var(--f1-neon); }
+        .node-f1 .roadmap-year { color: var(--f1-neon); }
+        .node-f1:hover { box-shadow: 0 10px 25px rgba(0, 214, 50, 0.5); transform: translateY(-5px); }
+
+        .roadmap-year {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+
+        .roadmap-tier {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        .roadmap-details {
+            font-size: 0.95rem;
+            color: #b3b9c9;
+            line-height: 1.5;
+        }
+
+        .roadmap-dot {
+            position: absolute;
+            left: 50%;
+            top: 30px;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 24px;
+            background: #080c1e;
+            border: 4px solid var(--vcarb-visa-blue);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--vcarb-visa-blue);
+            transition: all 0.3s ease;
+        }
+
+        .node-karting ~ .roadmap-dot { border-color: var(--kart-neon); box-shadow: 0 0 10px var(--kart-neon); }
+        .node-junior ~ .roadmap-dot { border-color: var(--junior-neon); box-shadow: 0 0 10px var(--junior-neon); }
+        .node-redbull ~ .roadmap-dot { border-color: var(--vcarb-visa-blue); box-shadow: 0 0 10px var(--vcarb-visa-blue); }
+        .node-f4 ~ .roadmap-dot { border-color: var(--f4-neon); box-shadow: 0 0 10px var(--f4-neon); }
+        .node-f3 ~ .roadmap-dot { border-color: var(--f3-neon); box-shadow: 0 0 10px var(--f3-neon); }
+        .node-f1 ~ .roadmap-dot { border-color: var(--f1-neon); box-shadow: 0 0 10px var(--f1-neon); }
+
+        .roadmap-card:hover ~ .roadmap-dot {
+            background: #fff;
+            transform: translateX(-50%) scale(1.3);
+        }
+
+        @media(max-width: 768px) {
+            .roadmap-svg-wrapper { left: 20px; transform: none; }
+            .roadmap-node { justify-content: flex-end !important; }
+            .roadmap-card { width: 80%; }
+            .roadmap-dot { left: 20px; transform: translateX(-50%); }
+        }
+
+        /* ==========================================================================
+           PAGE 3: LIVE LAP TELEMETRY HUB (MONACO FUNK CONFIG)
+           ========================================================================== */
+        #telemetry-page {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #0c1a65, var(--bg-deep-dark));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            min-height: 100vh;
+        }
+
+        #telemetry-page h1 {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #fff, #00f0ff, var(--cashapp-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+            font-weight: 900;
+        }
+
+        .circuit-container {
+            position: relative;
+            background: rgba(13, 22, 69, 0.4);
+            border: 2px solid rgba(0, 240, 255, 0.2);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 750px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+            margin-bottom: 20px;
+        }
+
+        .circuit-svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .track-road {
+            fill: none;
+            stroke: rgba(20, 52, 203, 0.2);
+            stroke-width: 24px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .track-inner-line {
+            fill: none;
+            stroke: #00f0ff;
+            stroke-width: 2px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 8 4;
+            filter: drop-shadow(0 0 5px #00f0ff);
+        }
+
+        .corner-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            fill: #a2b4f3;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .sim-status {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: #ff3366;
+            margin-top: 25px;
+            margin-bottom: 0;
+            letter-spacing: 1.5px;
+            transition: color 0.4s ease, text-shadow 0.4s ease;
+        }
+
+        /* Funky Lock & Unlock Navigation Buttons */
+        .telemetry-next-btn {
+            background: #1a1e36 !important;
+            color: #555e88 !important;
+            box-shadow: none !important;
+            cursor: not-allowed !important;
+            opacity: 0.6;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .telemetry-next-btn.unlocked {
+            background: linear-gradient(90deg, #ff0077, var(--vcarb-visa-blue), var(--cashapp-green)) !important;
+            color: white !important;
+            cursor: pointer !important;
+            opacity: 1;
+            box-shadow: 0 10px 25px rgba(20, 52, 203, 0.5) !important;
+            animation: funkyGlowBtn 1.5s infinite alternate;
+        }
+
+        @keyframes funkyGlowBtn {
+            from { box-shadow: 0 0 10px #ff0077; transform: scale(1); }
+            to { box-shadow: 0 0 25px #00f0ff; transform: scale(1.02); }
+        }
+
+        /* ==========================================================================
+           PAGE 4 & 5: SHOWROOM SLIDESHOW & CREDITS
+           ========================================================================== */
+        #gallery-page, #credits-page {
+            font-family: 'Inter', sans-serif;
+            text-align: center;
+            padding: 60px 20px;
+            background: #020614;
+        }
+
+        #gallery-page h1, #credits-page h1 {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #ff0077, #ffb700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+
+        #gallery-page p, #credits-page p {
+            font-size: 1.1rem;
+            color: #b3b3b3;
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        #gallery-page {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .slideshow-container {
+            position: relative;
+            background: rgba(13, 22, 69, 0.3);
+            border: 2px solid rgba(255, 0, 119, 0.2);
+            backdrop-filter: blur(20px);
+            padding: 30px;
+            border-radius: 24px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.6);
+        }
+
+        .slide { display: none; }
+        .slide.active { display: block; animation: fadeIn 0.6s ease-in-out; }
+
+        .slide img, .slide video {
+            width: 100%;
+            max-height: 480px;
+            object-fit: contain;
+            border-radius: 14px;
+            background-color: rgba(0,0,0,0.2);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .caption {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 20px;
+            font-family: 'Orbitron', sans-serif;
+            color: #ffb700;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(255, 183, 0, 0.4);
+        }
+
+        .nav-btn {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 22px;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            z-index: 10;
+        }
+
+        .nav-btn:hover {
+            background: #ff0077;
+            box-shadow: 0 0 15px rgba(255, 0, 119, 0.8);
+            border-color: #ff0077;
+        }
+
+        .prev { left: -25px; }
+        .next { right: -25px; }
+
+        .action-btn {
+            background: linear-gradient(90deg, #ff0077, var(--vcarb-visa-blue));
+            color: white;
+            border: none;
+            padding: 14px 36px;
+            font-size: 1.1rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 0, 119, 0.3);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.4);
+        }
+
+        #credits-page { max-width: 650px; margin: 0 auto; }
+
+        .credits-card {
+            background: rgba(13, 22, 69, 0.3);
+            border: 2px solid var(--vcarb-visa-blue);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 30px 70px rgba(0,0,0,0.6);
+            margin-top: 40px;
+        }
+
+        .creator-img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid #00f0ff;
+            margin-bottom: 25px;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+        }
+
+        /* Modal Overlay Framework Layout */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal-box {
+            background: #090e2e;
+            border: 2px solid #ff0077;
+            padding: 40px 30px;
+            border-radius: 20px;
+            max-width: 450px;
+            width: 90%;
+            transform: scale(0.8);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 0 30px rgba(255, 0, 119, 0.3);
+        }
+
+        .modal-overlay.active .modal-box { transform: scale(1); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div id="custom-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h2 style="font-family: 'Orbitron'; color: #ff0077; margin-bottom: 15px;">⚠️ Race Control Alert ⚠️</h2>
+            <p id="modal-message" style="color: #d4d4d4; margin-bottom: 25px; line-height: 1.5;"></p>
+            <button class="action-btn" onclick="closeCustomModal()">Copy That (Dismiss)</button>
+        </div>
+    </div>
+
+    <!-- Telemetry Master Audios -->
+    <audio id="funky-car-track" loop>
+        <source src="Screen Recording 2026-07-11 212521.mp3" type="audio/mpeg">
+        <source src="assets/audio/funky_fallback.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="music-normal" src="assets/audio/gallery_music.mp3" loop></audio>
+    <audio id="music-embarrassing" src="assets/audio/embarrassing_music.mp3" loop></audio>
+
+    <!-- STAGE 1: FUNKY AUTHENTICATION -->
+    <section id="authentication-page">
+        <div class="portal-container">
+            <div class="portal-left">
+                <video class="portal-left-bg-media" autoplay muted loop playsinline>
+                    <source src="assets/videos/paddock_ambient.mp4" type="video/mp4">
+                </video>
+                <h1 class="main-title">Grand Prix<br>Portal:<br>Arvid Edition</h1>
+                <p class="driver-stats">100% British &bull; 100% Swedish &bull; 100% Indian</p>
+                <p class="driver-multiplier">300% Formula 1 Driver</p>
+                <div class="watermark-bg">300%</div>
+            </div>
+
+            <div class="portal-right">
+                <div class="license-box">
+                    <h3>Race Control Authorization</h3>
+                    <p>Are you legally certified to operate a standard civilian road vehicle?</p>
+                    <p class="exception-note">▲ Absolute system exemption signature verified for: Arvid Lindblad</p>
+                </div>
+
+                <p class="prompt-text">Select correct profile:</p>
+
+                <div class="paddock-grid">
+                    <button class="driver-card" onclick="triggerPenalty('Daniel Ricciardo')">
+                        <span>Profile Slot 01</span>
+                        <h4>D. Ricciardo</h4>
+                    </button>
+                    <button class="driver-card arvid-btn" onclick="unlockRoadmap()">
+                        <span>Profile Slot 02</span>
+                        <h4 style="color: var(--vcarb-visa-blue);">A. Lindblad</h4>
+                    </button>
+                    <button class="driver-card" onclick="triggerPenalty('Lando Norris')">
+                        <span>Profile Slot 03</span>
+                        <h4>Lando Norris</h4>
+                    </button>
+                    <button class="driver-card" onclick="triggerPenalty('Gabriel Bortoleto')">
+                        <span>Profile Slot 04</span>
+                        <h4>G. Bortoleto</h4>
+                    </button>
+                </div>
+
+                <div class="audio-wave-container" id="wave-box">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STAGE 2: MULTI-NEON CAREER ROADMAP -->
+    <section id="roadmap-page" class="hidden">
+        <h1>Career Roadmap: Karting to F1</h1>
+        <p style="color: #b3b9c9; text-align: center; max-width: 600px; margin-bottom: 20px;">
+            Trace the chronological ascent across global track divisions.
+        </p>
+
+        <div class="roadmap-container">
+            <div class="roadmap-svg-wrapper">
+                <svg width="120" height="1100" viewBox="0 0 120 1100" preserveAspectRatio="none">
+                    <path class="roadmap-track-base" d="M 60 0 L 60 1100" />
+                    <path class="roadmap-track-line" d="M 60 0 L 60 1100" />
+                </svg>
+            </div>
+
+            <!-- 2015 - 2019 -->
+            <div class="roadmap-node left-align">
+                <div class="roadmap-card node-karting">
+                    <div class="roadmap-year">2015 - 2019</div>
+                    <div class="roadmap-tier">Early Karting Roots</div>
+                    <p class="roadmap-details">Began competing in local cadet championships, laying foundational race-craft mechanics and mastering high-speed racing line apex positioning.</p>
+                </div>
+                <div class="roadmap-dot"></div>
+            </div>
+
+            <!-- 2020 - 2021 -->
+            <div class="roadmap-node right-align">
+                <div class="roadmap-card node-junior">
+                    <div class="roadmap-year">2020 - 2021</div>
+                    <div class="roadmap-tier">International OK-Junior</div>
+                    <p class="roadmap-details">Graduated to international grids, securing podiums in WSK Super Master Series and the iconic CIK-FIA European Karting Championship vectors.</p>
+                </div>
+                <div class="roadmap-dot"></div>
+            </div>
+
+            <!-- 2022 -->
+            <div class="roadmap-node left-align">
+                <div class="roadmap-card node-redbull">
+                    <div class="roadmap-year">2022</div>
+                    <div class="roadmap-tier">Red Bull Recognition</div>
+                    <p class="roadmap-details">Signed with the elite Red Bull Junior Team roster following exceptional tire preservation and raw qualifying single-lap metrics.</p>
+                </div>
+                <div class="roadmap-dot"></div>
+            </div>
+
+            <!-- 2023 -->
+            <div class="roadmap-node right-align">
+                <div class="roadmap-card node-f4">
+                    <div class="roadmap-year">2023</div>
+                    <div class="roadmap-tier">Formula 4 Evolution</div>
+                    <p class="roadmap-details">Stepped into single-seaters with Prema Racing. Won the prestigious Macau Formula 4 Grand Prix title match cleanly.</p>
+                </div>
+                <div class="roadmap-dot"></div>
+            </div>
+
+            <!-- 2024 -->
+            <div class="roadmap-node left-align">
+                <div class="roadmap-card node-f3">
+                    <div class="roadmap-year">2024</div>
+                    <div class="roadmap-tier">FIA Formula 3 Launch</div>
+                    <p class="roadmap-details">Dominant F3 campaign featuring a sensational Sprint victory on Bahrain debut and an unforgettable clean weekend sweep at Silverstone.</p>
+                </div>
+                <div class="roadmap-dot"></div>
+            </div>
+
+            <!-- 2025 - 2026 -->
+            <div class="roadmap-node right-align">
+                <div class="roadmap-card node-f1">
+                    <div class="roadmap-year">2025 - 2026</div>
+                    <div class="roadmap-tier">Formula 1 Runway</div>
+                    <p class="roadmap-details">Advanced upward through Formula 2 telemetry logging, setting up complete framework authorization parameters for top-flight F1 matching with VCARB.</p>
+                </div>
+                <div class="roadmap-dot"></div>
+            </div>
+        </div>
+
+        <button class="action-btn" onclick="navigateToTelemetryPage()">Initialize Live Lap Simulation ➡️</button>
+    </section>
+
+    <!-- STAGE 3: LIVE LAP TELEMETRY HUB (WITH LAP TIMEOUT TRIGGER AND RESTORED MOTION) -->
+    <section id="telemetry-page" class="hidden">
+        <h1>Live Lap Telemetry: Circuit de Monaco ⏱️</h1>
+        <p style="color: #a2b4f3; margin-bottom: 20px;">Tracking vehicle performance across classic track sectors...</p>
+
+        <div class="circuit-container">
+            <svg class="circuit-svg" viewBox="0 0 700 450">
+                <path class="track-road" d="M 120 330 C 50 330, 35 240, 50 160 C 60 100, 110 50, 180 50 C 260 50, 310 70, 370 120 C 440 180, 500 150, 550 180 C 600 210, 620 280, 550 320 C 480 360, 420 280, 370 260 C 310 240, 270 280, 270 330 C 270 370, 200 370, 120 330 Z" />
+                <path class="track-inner-line" d="M 120 330 C 50 330, 35 240, 50 160 C 60 100, 110 50, 180 50 C 260 50, 310 70, 370 120 C 440 180, 500 150, 550 180 C 600 210, 620 280, 550 320 C 480 360, 420 280, 370 260 C 310 240, 270 280, 270 330 C 270 370, 200 370, 120 330 Z" />
+                <line x1="120" y1="312" x2="120" y2="348" stroke="#ffffff" stroke-width="4" />
+                <text x="95" y="370" font-family="'Orbitron'" font-size="10" font-weight="900" fill="#ffffff" letter-spacing="1">START / FINISH</text>
+
+                <text x="15" y="240" class="corner-label">Sainte-Dévote (T1)</text>
+                <text x="135" y="30" class="corner-label">Massenet (T3)</text>
+                <text x="320" y="95" class="corner-label">Grand Hotel Hairpin (T6)</text>
+                <text x="560" y="145" class="corner-label">The Tunnel (T9)</text>
+                <text x="490" y="365" class="corner-label">Nouvelle Chicane (T10)</text>
+                <text x="290" y="225" class="corner-label">Tabac (T12)</text>
+                <text x="235" y="400" class="corner-label">Antony Noghès (T19)</text>
+
+                <!-- Restored Motion Group Structure -->
+                <g id="driver-car-group">
+                    <rect x="-21" y="-11" width="4" height="22" fill="#111" rx="1"/> 
+                    <rect x="-21" y="-10" width="3" height="20" fill="#ffffff" /> 
+                    <rect x="-23" y="-12" width="5" height="2" fill="#ff1801" /> 
+                    <rect x="-23" y="10" width="5" height="2" fill="#ff1801" /> 
+                    <line x1="-12" y1="-10" x2="-12" y2="10" stroke="#222" stroke-width="2"/>
+                    <rect x="-16" y="-13" width="8" height="5" rx="1.5" fill="#111" />
+                    <circle cx="-12" cy="-10.5" r="1.5" fill="#00d632" /> 
+                    <rect x="-16" y="8" width="8" height="5" rx="1.5" fill="#111" />
+                    <circle cx="-12" cy="10.5" r="1.5" fill="#00d632" />
+                    <path d="M -12 -8 C -12 -8, -10 -9, -5 -9 C 0 -9, 3 -5, 6 -4 L 6 4 C 3 4, 0 9, -5 9 C -10 9, -12 8, -12 8 Z" fill="#ffffff" />
+                    <path d="M -12 -5 C -12 -5, -4 -5, 1 -4 C 5 -4, 10 -2, 16 -1 L 16 1 C 10 1, 5 4, 1 4 C -4 4, -12 5, -12 5 Z" fill="#1434cb" />
+                    <path d="M 4 -2 L 16 -0.5 L 16 0.5 L 4 2 Z" fill="#ffffff" />
+                    <ellipse cx="-1" cy="0" rx="4" ry="2.5" fill="#111" />
+                    <circle cx="-0.5" cy="0" r="1.5" fill="#ff1801" /> 
+                    <line x1="8" y1="-9" x2="8" y2="9" stroke="#222" stroke-width="1.5"/>
+                    <rect x="5" y="-12" width="7" height="4.5" rx="1.5" fill="#111" />
+                    <circle cx="8.5" cy="-9.75" r="1.2" fill="#00d632" />
+                    <rect x="5" y="7.5" width="7" height="4.5" rx="1.5" fill="#111" />
+                    <circle cx="8.5" cy="9.75" r="1.2" fill="#00d632" />
+                    <rect x="15" y="-11" width="3" height="22" fill="#1434cb" rx="0.5"/> 
+                    <rect x="15" y="-8" width="2" height="16" fill="#ffffff" /> 
+                    <rect x="13" y="-12" width="4" height="1.5" fill="#00d632" /> 
+                    <rect x="13" y="10.5" width="4" height="1.5" fill="#00d632" /> 
+                    <text x="-9" y="3.5" font-family="'Orbitron'" font-size="10" font-weight="900" fill="#ffffff">41</text>
+                    
+                    <animateMotion 
+                        id="lap-animation-trigger"
+                        dur="6s" 
+                        repeatCount="indefinite" 
+                        rotate="auto" 
+                        path="M 120 330 C 50 330, 35 240, 50 160 C 60 100, 110 50, 180 50 C 260 50, 310 70, 370 120 C 440 180, 500 150, 550 180 C 600 210, 620 280, 550 320 C 480 360, 420 280, 370 260 C 310 240, 270 280, 270 330 C 270 370, 200 370, 120 330 Z" 
+                    />
+                </g>
+            </svg>
+        </div>
+
+        <p class="sim-status" id="lap-status-indicator">🚨 TRACK STATUS: SIMULATING FLYING LAP IN PROGRESS (LOCK APPLIED)...</p>
+        <button class="action-btn telemetry-next-btn" id="telemetry-nav-button" onclick="navigateToGalleryPage()" disabled>Waiting for Lap Completion... ⏳</button>
+    </section>
+
+    <!-- STAGE 4: SHOWROOM SLIDESHOW -->
+    <section id="gallery-page" class="hidden">
+        <h1>Career Telemetry Showcase ✨</h1>
+        <p>Review standard race reports and radio outtakes from the paddock.</p>
+
+        <div class="slideshow-container">
+            <div class="slide active" data-type="normal">
+                <img src="assets/images/normal1.jpg" alt="Podium Moment">
+                <div class="caption">P1 Finish: Securing the Top Step! 🏆</div>
+            </div>
+
+            <div class="slide" data-type="normal">
+                <video id="slide-video-asset" loop muted playsinline controls>
+                    <source src="assets/videos/race_lap_clip.mp4" type="video/mp4">
+                </video>
+                <div class="caption">Hotlap Telemetry Capture: Sector 2 Data 📹</div>
+            </div>
+
+            <div class="slide" data-type="embarrassing" data-alert="🚨 BOX BOX BOX! Unscheduled pit-stop required. Funny Team Radio leak incoming! 🚨">
+                <img src="assets/images/embarrassing1.jpg" alt="Paddock Blooper 1">
+                <div class="caption">Team Radio: 'Who forgot to plug in the tire blankets?!' 🤫</div>
+            </div>
+
+            <div class="slide" data-type="embarrassing" data-alert="⚠️ FLAG INCOMING: Cringe telemetry data detected! Proceed at your own risk! ⚠️">
+                <img src="assets/images/embarrassing2.jpg" alt="Paddock Blooper 2">
+                <div class="caption">Post-Race: Trying to celebrate but completely missing the podium step. 😂</div>
+            </div>
+
+            <button class="nav-btn prev" onclick="changeSlide(-1)">&#10094;</button>
+            <button class="nav-btn next" onclick="changeSlide(1)">&#10095;</button>
+        </div>
+
+        <button class="action-btn" onclick="navigateToCreditsPage()">Access Engineering Credits ➡️</button>
+    </section>
+
+    <!-- STAGE 5: CREDITS PANEL -->
+    <section id="credits-page" class="hidden">
+        <h1>Engineering Command Centre 💻</h1>
+        <p>Telemetry system operational details.</p>
+
+        <div class="credits-card">
+            <img src="assets/images/creator.jpg" alt="Lead Strategist" class="creator-img">
+            <h2 style="margin-bottom: 10px; font-family: 'Orbitron';">Race Engineer: Me</h2>
+            <p style="font-style: italic; color: #a2b4f3; margin-bottom: 20px;">
+                Interface compiled utilizing custom DOM animation framework overrides.
+            </p>
+            <h3 style="background: linear-gradient(90deg, #ff0077, #00f0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Orbitron';">See You Next Season! Keep Pushing! ❤️</h3>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+        CORE ENGINE LOGIC INTERACTION CONTROL SCRIPT
+        ========================================================================== -->
+    <script>
+        const trackFunky = document.getElementById("funky-car-track");
+        const trackNormal = document.getElementById('music-normal');
+        const trackEmbarrassing = document.getElementById('music-embarrassing');
+
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const customModal = document.getElementById('custom-modal');
+        const modalMessage = document.getElementById('modal-message');
+
+        function triggerPenalty(driverName) {
+            alert("❌ FALSE START: You intercepted " + driverName + "'s profile uplink node instead.\n\n5-Second Time Penalty Applied!");
+        }
+
+        function unlockRoadmap() {
+            document.getElementById("wave-box").style.display = "block";
+            alert("🟢 ACCESS GRANTED: Loading Driver Roadmap Grid...");
+            
+            playTrack(trackFunky);
+            startConfettiEngine();
+
+            setTimeout(() => {
+                document.getElementById('authentication-page').classList.add('hidden');
+                document.getElementById('roadmap-page').classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 1000);
+        }
+
+        function navigateToTelemetryPage() {
+            document.getElementById('roadmap-page').classList.add('hidden');
+            document.getElementById('telemetry-page').classList.remove('hidden');
+
+            // Force motion execution trigger inside the SVG viewport
+            const motionCar = document.getElementById('lap-animation-trigger');
+            if (motionCar) {
+                motionCar.beginElement();
+            }
+
+            // Timed Lockout Mechanism: Unlocks precisely after one 6-second lap execution
+            setTimeout(() => {
+                const navButton = document.getElementById('telemetry-nav-button');
+                const statusIndicator = document.getElementById('lap-status-indicator');
+                
+                navButton.removeAttribute('disabled');
+                navButton.classList.add('unlocked');
+                navButton.textContent = "Access Career Showroom ➡️";
+                
+                statusIndicator.style.color = "#00d632";
+                statusIndicator.style.textShadow = "0 0 10px rgba(0,214,50,0.5)";
+                statusIndicator.textContent = "🏎️ LAP COMPLETED: CIRCUIT SIMULATION SYNCED. SHOWROOM PORTAL UNLOCKED!";
+            }, 6000); 
+        }
+
+        function navigateToGalleryPage() {
+            document.getElementById('telemetry-page').classList.add('hidden');
+            document.getElementById('gallery-page').classList.remove('hidden');
+            evaluateSlideState();
+        }
+
+        function playTrack(activeTrack) {
+            [trackFunky, trackNormal, trackEmbarrassing].forEach(track => {
+                if (track !== activeTrack && !track.paused) {
+                    track.pause();
+                }
+            });
+            if (activeTrack) {
+                activeTrack.play().catch(err => console.log("Audio stream context update waiting for gesture."));
+            }
+        }
+
+        function triggerCustomModal(msg) {
+            modalMessage.textContent = msg;
+            customModal.classList.add('active');
+        }
+
+        function closeCustomModal() {
+            customModal.classList.remove('active');
+        }
+
+        function changeSlide(direction) {
+            slides[currentSlideIndex].classList.remove('active');
+            const currentVideo = slides[currentSlideIndex].querySelector('video');
+            if (currentVideo) currentVideo.pause();
+
+            currentSlideIndex = (currentSlideIndex + direction + slides.length) % slides.length;
+            slides[currentSlideIndex].classList.add('active');
+            evaluateSlideState();
+        }
+
+        function evaluateSlideState() {
+            const currentSlide = slides[currentSlideIndex];
+            const slideType = currentSlide.getAttribute('data-type');
+            
+            const targetVideo = currentSlide.querySelector('video');
+            if (targetVideo) {
+                targetVideo.currentTime = 0;
+                targetVideo.play().catch(e => console.log("Video playback delayed."));
+            }
+
+            if (slideType === 'embarrassing') {
+                playTrack(trackEmbarrassing);
+                setTimeout(() => triggerCustomModal(currentSlide.getAttribute('data-alert')), 150); 
+            } else {
+                playTrack(trackFunky); 
+            }
+        }
+
+        function navigateToCreditsPage() {
+            slides.forEach(slide => {
+                const video = slide.querySelector('video');
+                if (video) video.pause();
+            });
+            playTrack(trackFunky);
+            document.getElementById('gallery-page').classList.add('hidden');
+            document.getElementById('credits-page').classList.remove('hidden');
+        }
+
+        // ==========================================================================
+        // CANVAS CONFETTI ENGINE RUNTIME
+        // ==========================================================================
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        let confettiArray = [];
+        let animationFrameId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class ConfettiParticle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * -canvas.height - 20; 
+                this.size = Math.random() * 8 + 6;
+                this.color = Math.random() > 0.5 ? `hsl(${Math.random() * 20}, 100%, 50%)` : `hsl(${Math.random() * 30 + 200}, 100%, 50%)`;
+                this.speedX = Math.random() * 4 - 2; 
+                this.speedY = Math.random() * 3 + 5; 
+                this.rotation = Math.random() * 360;
+                this.rotationSpeed = Math.random() * 4 - 2;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.y / 30);
+                this.rotation += this.rotationSpeed;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size * 1.5);
+                ctx.restore();
+            }
+        }
+
+        function startConfettiEngine() {
+            resizeCanvas();
+            confettiArray = [];
+            for (let i = 0; i < 150; i++) confettiArray.push(new ConfettiParticle());
+            animateConfettiLoop();
+            setTimeout(() => {
+                cancelAnimationFrame(animationFrameId);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }, 6000);
+        }
+
+        function animateConfettiLoop() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let active = false;
+            confettiArray.forEach(p => {
+                if (p.y < canvas.height) { p.update(); p.draw(); active = true; }
+            });
+            if (active) animationFrameId = requestAnimationFrame(animateConfettiLoop);
+        }
+        window.addEventListener("resize", resizeCanvas);
+    </script>
+</body>
+</html>
